@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="d65faf66-9bde-43b8-a95a-1ae141530def" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<db:config name="Database_Config" doc:name="Database Config" doc:id="bb91fefe-2865-4119-92c9-e98b50453037" >
+		<db:generic-connection url="jdbc:postgresql://localhost:5432/postgres" driverClassName="org.postgresql.Driver" user="postgres" password="nani@9676" />
+	</db:config>
+	<flow name="divya-apiFlow" doc:id="d8cd9405-6d8c-4e3f-9dfd-9b832ee128a6" >
+		<http:listener doc:name="Listener" doc:id="414e19a3-a0a3-40a6-9cfc-2a82837b953a" config-ref="HTTP_Listener_config" path="/loss/{moon}"/>
+		<logger level="INFO" doc:name="Logger" doc:id="4e69e2ab-7638-4fc8-aa51-d2dac6bb11b9" message="'''''''''''''''''start'''''''''''''"/>
+		<ee:transform doc:name="Transform Message" doc:id="132a2e2d-ddc4-497d-9295-916c746ce5ae" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="qrvrs" ><![CDATA[attributes.queryParams.empid]]></ee:set-variable>
+				<ee:set-variable variableName="urvrs" ><![CDATA[attributes.queryParams.empid_s]]></ee:set-variable>
+				<ee:set-variable variableName="runners" ><![CDATA[attributes.uriParams.moon]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<db:select doc:id="66b085fa-adc1-4474-ba3d-f140d127108e" config-ref="Database_Config">
+			<db:sql ><![CDATA[select * from employees where emp_id =:empid]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{
+	empid:vars.runners
+	
+}]]]></db:input-parameters>
+		</db:select>
+		<ee:transform doc:name="Transform Message" doc:id="3db4c73a-4bef-4721-b8d9-3309d96557ed" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger" doc:id="64df1f7d-0edc-4031-83b9-2c3508103b98" message="''''''''''''''''end''''''''''''''''"/>
+	</flow>
+</mule>
